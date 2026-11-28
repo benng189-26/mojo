@@ -8,19 +8,35 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000101 /* MojoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000201 /* MojoApp.swift */; };
-		A10000000000000000000102 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000202 /* ContentView.swift */; };
 		A10000000000000000000104 /* FoldersModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000205 /* FoldersModel.swift */; };
 		A10000000000000000000105 /* FoldersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000206 /* FoldersView.swift */; };
 		A10000000000000000000103 /* MojoCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000901 /* MojoCore */; };
+		A10000000000000000000106 /* Words.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000207 /* Words.swift */; };
+		A10000000000000000000107 /* SortModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000208 /* SortModel.swift */; };
+		A10000000000000000000108 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000209 /* RootView.swift */; };
+		A10000000000000000000109 /* PlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000210 /* PlanView.swift */; };
+		A10000000000000000000110 /* WaveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000211 /* WaveView.swift */; };
+		A10000000000000000000111 /* SummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000212 /* SummaryView.swift */; };
+		A10000000000000000000112 /* CleanUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000213 /* CleanUpView.swift */; };
+		A10000000000000000000113 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000214 /* HistoryView.swift */; };
+		A10000000000000000000114 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000215 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000201 /* MojoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MojoApp.swift; sourceTree = "<group>"; };
-		A10000000000000000000202 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A10000000000000000000203 /* Mojo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Mojo.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000205 /* FoldersModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoldersModel.swift; sourceTree = "<group>"; };
 		A10000000000000000000206 /* FoldersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoldersView.swift; sourceTree = "<group>"; };
 		A10000000000000000000204 /* Mojo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mojo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000207 /* Words.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Words.swift; sourceTree = "<group>"; };
+		A10000000000000000000208 /* SortModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SortModel.swift; sourceTree = "<group>"; };
+		A10000000000000000000209 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		A10000000000000000000210 /* PlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanView.swift; sourceTree = "<group>"; };
+		A10000000000000000000211 /* WaveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveView.swift; sourceTree = "<group>"; };
+		A10000000000000000000212 /* SummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryView.swift; sourceTree = "<group>"; };
+		A10000000000000000000213 /* CleanUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanUpView.swift; sourceTree = "<group>"; };
+		A10000000000000000000214 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		A10000000000000000000215 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -47,9 +63,17 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000201 /* MojoApp.swift */,
-				A10000000000000000000202 /* ContentView.swift */,
 				A10000000000000000000205 /* FoldersModel.swift */,
 				A10000000000000000000206 /* FoldersView.swift */,
+				A10000000000000000000207 /* Words.swift */,
+				A10000000000000000000208 /* SortModel.swift */,
+				A10000000000000000000209 /* RootView.swift */,
+				A10000000000000000000210 /* PlanView.swift */,
+				A10000000000000000000211 /* WaveView.swift */,
+				A10000000000000000000212 /* SummaryView.swift */,
+				A10000000000000000000213 /* CleanUpView.swift */,
+				A10000000000000000000214 /* HistoryView.swift */,
+				A10000000000000000000215 /* SettingsView.swift */,
 				A10000000000000000000203 /* Mojo.entitlements */,
 			);
 			path = App;
@@ -133,9 +157,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000101 /* MojoApp.swift in Sources */,
-				A10000000000000000000102 /* ContentView.swift in Sources */,
 				A10000000000000000000104 /* FoldersModel.swift in Sources */,
 				A10000000000000000000105 /* FoldersView.swift in Sources */,
+				A10000000000000000000106 /* Words.swift in Sources */,
+				A10000000000000000000107 /* SortModel.swift in Sources */,
+				A10000000000000000000108 /* RootView.swift in Sources */,
+				A10000000000000000000109 /* PlanView.swift in Sources */,
+				A10000000000000000000110 /* WaveView.swift in Sources */,
+				A10000000000000000000111 /* SummaryView.swift in Sources */,
+				A10000000000000000000112 /* CleanUpView.swift in Sources */,
+				A10000000000000000000113 /* HistoryView.swift in Sources */,
+				A10000000000000000000114 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

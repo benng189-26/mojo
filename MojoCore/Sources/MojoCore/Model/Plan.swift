@@ -9,12 +9,17 @@ public struct PlannedMove: Codable, Hashable, Sendable {
     /// Folder name inside the chosen folder. An existing folder whose name
     /// matches ignoring capitals is used as is (design decision 5).
     public var targetFolderName: String
+    /// Optional folder inside the target, such as "2026-11" or a camera
+    /// name, when image subfolders are on (T19). nil means none.
+    public var subfolderName: String?
 
-    public init(source: URL, fingerprint: Fingerprint, category: FileCategory, targetFolderName: String) {
+    public init(source: URL, fingerprint: Fingerprint, category: FileCategory, targetFolderName: String,
+                subfolderName: String? = nil) {
         self.source = source
         self.fingerprint = fingerprint
         self.category = category
         self.targetFolderName = targetFolderName
+        self.subfolderName = subfolderName
     }
 }
 
@@ -22,10 +27,13 @@ public struct PlannedMove: Codable, Hashable, Sendable {
 public struct Stay: Codable, Hashable, Sendable {
     public var url: URL
     public var reason: StayReason
+    /// Clean up only: a kept copy's size when the plan was made (T15).
+    public var size: Int64?
 
-    public init(url: URL, reason: StayReason) {
+    public init(url: URL, reason: StayReason, size: Int64? = nil) {
         self.url = url
         self.reason = reason
+        self.size = size
     }
 }
 

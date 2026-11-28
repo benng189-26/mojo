@@ -47,13 +47,14 @@ extension FileEngine {
 
     /// Put one moved file back (History's Put back), by the id of its "moved"
     /// log line. If that leaves a folder Mojo made in that run empty, the
-    /// folder is removed too. Putting back a trashed file is T16.
+    /// folder is removed too. A file Clean up sent to the Trash is put back
+    /// the same way, from its "trashed" line (T16).
     public func putBack(entryID: UUID) throws -> RunResult {
         for entries in try MoveLog.allRuns(in: logFolder) {
             guard let entry = entries.first(where: { $0.id == entryID }) else { continue }
             let runID = entry.runID
             var result = RunResult(runID: runID)
-            guard entry.kind == .moved,
+            guard entry.kind == .moved || entry.kind == .trashed,
                   let move = Self.loggedMoves(entries).first(where: { $0.movedEntryID == entryID })
             else {
                 throw MojoError.invalidPlan("That history line is not a moved file.")
@@ -64,10 +65,14 @@ extension FileEngine {
             let log = try MoveLog(appendingTo: runID, in: logFolder)
             try putBackOne(move, runID: runID, log: log, finalKind: .putBack, into: &result)
             if result.moved.isEmpty == false, let place = move.places.first {
-                let folder = place.deletingLastPathComponent()
+                // Its folder, then that folder's parent (an image subfolder
+                // sits inside Images, T19), if this run made them.
                 let made = entries.filter { $0.kind == .folderCreated }.compactMap(\.to)
-                if made.contains(where: { $0.standardizedFileURL.path == folder.standardizedFileURL.path }) {
+                var folder = place.deletingLastPathComponent()
+                for _ in 0..<2 {
+                    guard made.contains(where: { $0.standardizedFileURL.path == folder.standardizedFileURL.path }) else { break }
                     try removeIfEmpty(folder, runID: runID, log: log, into: &result, reportIfNotEmpty: false)
+                    folder = folder.deletingLastPathComponent()
                 }
             }
             return result
@@ -160,13 +165,13 @@ extension FileEngine {
         for entry in entries {
             guard let from = entry.from, let fileID = entry.fileID else { continue }
             switch entry.kind {
-            case .aboutToMove:
+            case .aboutToMove, .aboutToTrash:
                 if byFrom[from] == nil {
                     order.append(from)
                     byFrom[from] = LoggedMove(from: from, places: [], fileID: fileID, labelsAdded: [])
                 }
                 if let to = entry.to { byFrom[from]?.places.append(to) }
-            case .moved:
+            case .moved, .trashed:
                 guard let to = entry.to else { continue }
                 byFrom[from]?.places = [to]
                 byFrom[from]?.labelsAdded = entry.labels

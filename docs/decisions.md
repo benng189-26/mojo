@@ -58,3 +58,25 @@ Probe test folders (safe to delete by hand when done):
 - `Mac | AI Cleanup/ProbeRuns/MojoProbe-2026-11-27T19-23-23Z`
 - `iCloud Drive/MojoProbe-2026-11-27T19-23-39Z`
 - `trash-me.txt` in the Mac Trash and the iCloud Trash
+
+## 2026-11-28, choices Claude made on Ben's behalf (T12 to T23)
+
+Ben said "don't need to wait me - finish all the remaining steps to finish
+this project". Each of these can be changed; none weakens a safety rule.
+
+| # | Card | Choice | Why |
+|---|---|---|---|
+| C1 | T16 | Clean-up limits: installers unchanged for **30 days**, large files of **1 GB** or more. Both can be changed on the Clean up screen and in Settings (7/30/90/365 days; 100 MB/500 MB/1 GB/5 GB). | The spec left these open. 30 days and 1 GB keep the list short and obvious. |
+| C2 | T16 | Clean up only suggests files Mojo knows how to sort (the six types). Everything under What always stays, files changed in the last 2 minutes, and files a link points to are left out. | Same "when unsure, leave it" rule as sorting. |
+| C3 | T15 | The duplicate copy kept is the oldest, then the one nearest the top of the folder, then by name. Duplicates are compared within one chosen folder and the folders Mojo made there. | The oldest is most likely the original. Comparing across chosen folders can come later. |
+| C4 | T16 | Clean up looks in the chosen folder and in Mojo's own folders inside it (found from the move log), nothing deeper. FileEngine.trash also refuses anything outside those. | Spec: "loose files in the chosen folders and in folders it created". |
+| C5 | T18 | Clear history hides lines only. Mojo keeps its log, so Undo and Put back still work. | AGENTS.md: never permanently delete a file. |
+| C6 | T19 | Image subfolders are off by default; by month the folder is named like 2026-11; by camera it uses the camera's model name. | Short, sortable names. |
+| C7 | T20 | The fairy is a placeholder built from system symbols, off by default. | Ben draws the real one. |
+| C8 | T12 | The first screen offers Sort my files, Clean up, History and Where should I look?; the wireframe's flow is followed screen by screen. | Matches the wireframe. |
+| C9 | T12 | If Mojo can't read one chosen folder, the others still get a plan and the screen says which one to choose again. | One bad folder shouldn't block the rest. |
+| C10 | Work | The remaining cards were built together on one branch and one pull request, instead of one card at a time. | Ben asked to finish everything without waiting. |
+
+Still Ben's: the final name and trademark check (T21), the fairy drawing
+(T20), App Store or direct download, signing and pressing release (T23),
+the T02 interviews, and the T09 restart and rename hand check (T01 Q8).

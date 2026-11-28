@@ -53,6 +53,9 @@ public struct LogEntry: Codable, Hashable, Sendable {
         /// Undo and Put back (T11): each step is logged before it happens.
         /// `runUndone` marks a run as undone, so a second Undo does nothing.
         case aboutToUndo, labelRemoved, aboutToRemoveFolder, runUndone
+        /// Clean up (T16): logged before a file goes to the Trash. `trashed`
+        /// then records where in the Trash it went.
+        case aboutToTrash
     }
 
     public var id: UUID

@@ -1,23 +1,17 @@
 import SwiftUI
 import MojoCore
 
-/// T09: choose folders, see whether each is ready, remove from the list.
+/// T09, used by the Sort flow in T12: choose folders, see whether each is
+/// ready, remove from the list. Only reads; changes nothing.
 struct FoldersView: View {
-    @StateObject private var model = FoldersModel()
+    @ObservedObject var model: FoldersModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Folder access test").font(.title.bold())
-            Text("A temporary screen for testing. The real start screen comes later. Mojo only reads the folders you choose here: it counts what's inside and changes nothing.")
+            Text("Where should I look?").font(.title.bold())
+            Text("Mojo only looks inside the folders you choose. Looking changes nothing.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("1. Click Choose folder… and pick a folder made by the sample script (MojoSample-…).")
-                Text("2. Quit Mojo (⌘Q) and open it again. The folder should still say Ready.")
-                Text("3. Rename that folder in Finder, then click Check again. It should ask you to choose it again.")
-            }
-            .font(.callout)
 
             if model.rows.isEmpty {
                 Text("No folders chosen yet.").foregroundStyle(.secondary)
