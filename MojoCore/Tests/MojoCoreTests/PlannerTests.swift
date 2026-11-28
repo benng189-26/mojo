@@ -96,6 +96,36 @@ final class PlannerTests: XCTestCase {
         XCTAssertEqual(reason(plan, "link-inside"), .aliasOrLink)
     }
 
+    /// Ben's decision 2026-11-28: a file a link in the same folder points to
+    /// stays, so the link keeps working.
+    func testFileALinkPointsToStays() throws {
+        let plan = try plan()
+        XCTAssertEqual(reason(plan, "linked.pdf"), .linkedTo)
+        XCTAssertEqual(reason(plan, "link-to-linked.pdf"), .aliasOrLink)
+        XCTAssertEqual(reason(plan, "script.swift"), .codeFile)
+    }
+
+    func testLinkTextIsMatchedIgnoringCapitalsAndDotSlash() throws {
+        let items = try FolderScanner().scan(folder: sample).map { facts -> FileFacts in
+            var copy = facts
+            if facts.name == "link-inside" { copy.linkDestination = "./SAMPLE.PDF" }
+            return copy
+        }
+        let plan = try Planner().plan(folder: sample, items: items, isSynced: false, isFirstRun: false)
+        XCTAssertEqual(reason(plan, "sample.pdf"), .linkedTo)
+        XCTAssertNotNil(move(plan, "sample.docx"))
+    }
+
+    func testLinkToAnotherFolderProtectsNothingHere() throws {
+        let items = try FolderScanner().scan(folder: sample).map { facts -> FileFacts in
+            var copy = facts
+            if facts.name == "link-inside" { copy.linkDestination = "Documents/sample.pdf" }
+            return copy
+        }
+        let plan = try Planner().plan(folder: sample, items: items, isSynced: false, isFirstRun: false)
+        XCTAssertNotNil(move(plan, "sample.pdf"))
+    }
+
     func testChosenProjectFolderPlansNoMoves() throws {
         let plan = try plan(sample.appendingPathComponent("ProjectRoot"))
         XCTAssertTrue(plan.moves.isEmpty)
