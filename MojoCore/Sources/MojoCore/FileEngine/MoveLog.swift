@@ -26,6 +26,16 @@ final class MoveLog {
         }
     }
 
+    /// Reopen an existing run's log to add Undo and Put back lines. Never
+    /// creates or replaces a log file.
+    init(appendingTo runID: UUID, in folder: URL) throws {
+        url = folder.appendingPathComponent(Self.fileName(runID: runID))
+        descriptor = open(url.path, O_WRONLY | O_APPEND)
+        guard descriptor >= 0 else {
+            throw MojoError.logWriteFailed("Mojo could not open the log of that tidy: \(String(cString: strerror(errno))).")
+        }
+    }
+
     deinit { close(descriptor) }
 
     /// Append one entry and flush it to disk. If this fails, FileEngine stops.
