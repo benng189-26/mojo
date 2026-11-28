@@ -93,8 +93,8 @@ final class UndoTests: XCTestCase {
         let (_, run) = try tidy(sample, engine: engine)
         try SampleFolder.rename(sample.appendingPathComponent("Videos"), to: "My videos") // safety-check: allow test renames a folder in its own sample
         let result = try engine.undo(runID: run.runID)
-        XCTAssertEqual(try listing(sample, "My videos"), ["clip.mov", "clip.mp4"])
-        XCTAssertEqual(result.skipped.filter { $0.reason == .movedSince }.count, 2)
+        XCTAssertEqual(try listing(sample, "My videos"), ["big-video.mov", "clip.mov", "clip.mp4"])
+        XCTAssertEqual(result.skipped.filter { $0.reason == .movedSince }.count, 3)
     }
 
     func testUndoingTwiceChangesNothing() throws {
