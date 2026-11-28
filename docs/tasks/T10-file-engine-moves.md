@@ -49,6 +49,12 @@ How it works:
   reported on next launch, with which file was in progress.
 - If anything is unclear for a file, it stays and the reason is listed.
 
+Added after the Mac run (Ben, 2026-11-28): a file that a link in the same
+folder points to stays (reason: linkedTo), so the link keeps working. The
+sample's link-inside now points at script.swift (always stays), and a new
+linked.pdf + link-to-linked.pdf pair tests the rule, so both safety tests
+check what they say without any change to SafetyTests.
+
 Decisions for Ben (my suggestion in bold):
 1. Busy files. A sandboxed app cannot ask which app has a file open.
    **Treat a file changed in the last 2 minutes as busy and leave it.**

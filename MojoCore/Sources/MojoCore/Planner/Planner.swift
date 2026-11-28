@@ -35,6 +35,7 @@ public struct Planner: Sendable {
         }
 
         let time = now()
+        let linked = Self.namesLinkedTo(in: folder, items: items)
         var moves: [PlannedMove] = []
         var stays: [Stay] = []
         for item in items {
@@ -42,6 +43,10 @@ public struct Planner: Sendable {
             case .stay(let reason):
                 stays.append(Stay(url: item.url, reason: reason))
             case .sort(let category):
+                if linked.contains(item.name.lowercased()) {
+                    stays.append(Stay(url: item.url, reason: .linkedTo))
+                    continue
+                }
                 if Self.isBusy(item.fingerprint, now: time, window: busyWindow) {
                     stays.append(Stay(url: item.url, reason: .inUse))
                     continue
@@ -73,6 +78,27 @@ public struct Planner: Sendable {
             return existing.name
         }
         return category.folderName
+    }
+
+    /// Lowercased names of top-level items that a link in the same folder
+    /// points to. Uses only the link text the Scanner read; follows nothing.
+    /// (Finder aliases can't be read without resolving them, so they are not
+    /// covered here.)
+    static func namesLinkedTo(in folder: URL, items: [FileFacts]) -> Set<String> {
+        // Compare real folder paths (on a Mac /var is /private/var).
+        let folderPath = folder.standardizedFileURL.resolvingSymlinksInPath().path
+        var names: Set<String> = []
+        for item in items where item.isSymbolicLink {
+            guard let destination = item.linkDestination, !destination.isEmpty else { continue }
+            let target = destination.hasPrefix("/")
+                ? URL(fileURLWithPath: destination)
+                : folder.appendingPathComponent(destination)
+            let standard = target.standardizedFileURL
+            if standard.deletingLastPathComponent().resolvingSymlinksInPath().path == folderPath {
+                names.insert(standard.lastPathComponent.lowercased())
+            }
+        }
+        return names
     }
 
     static func isBusy(_ fingerprint: Fingerprint, now: Date, window: TimeInterval) -> Bool {

@@ -77,4 +77,7 @@ public enum StayReason: String, Codable, CaseIterable, Sendable {
     case oldPlaceTaken
     /// Undo: a folder Mojo made now holds something else, so it stays.
     case folderNotEmpty
+    /// A link in the same folder points to this file, so moving it would
+    /// break the link (Ben's decision, 2026-11-28).
+    case linkedTo
 }

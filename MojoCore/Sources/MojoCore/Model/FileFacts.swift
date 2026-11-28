@@ -39,11 +39,14 @@ public struct FileFacts: Codable, Hashable, Sendable {
     public var isWritable: Bool
     public var tags: [String]
     public var cloud: CloudState
+    /// For a symbolic link: where it points, as written in the link. Read
+    /// with readlink, never followed. Nil for anything else.
+    public var linkDestination: String?
 
     public init(url: URL, name: String, fingerprint: Fingerprint, typeIdentifier: String?,
                 isDirectory: Bool, isPackage: Bool, isSymbolicLink: Bool, isAlias: Bool,
                 isHidden: Bool, isLocked: Bool, isWritable: Bool, tags: [String],
-                cloud: CloudState) {
+                cloud: CloudState, linkDestination: String? = nil) {
         self.url = url
         self.name = name
         self.fingerprint = fingerprint
@@ -57,5 +60,6 @@ public struct FileFacts: Codable, Hashable, Sendable {
         self.isWritable = isWritable
         self.tags = tags
         self.cloud = cloud
+        self.linkDestination = linkDestination
     }
 }
