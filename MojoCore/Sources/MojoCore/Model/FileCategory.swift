@@ -71,4 +71,10 @@ public enum StayReason: String, Codable, CaseIterable, Sendable {
     case inUse
     case changedSincePlan
     case missing
+    /// Undo: the file is no longer where Mojo put it (moved, renamed or gone).
+    case movedSince
+    /// Undo: something now has the file's old name, so it was not put back.
+    case oldPlaceTaken
+    /// Undo: a folder Mojo made now holds something else, so it stays.
+    case folderNotEmpty
 }

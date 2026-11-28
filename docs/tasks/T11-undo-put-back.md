@@ -1,6 +1,6 @@
 Task: T11, Undo and Put back
 Level: Smart
-Status: card written 2026-11-28, waiting for Ben's approval. No code yet.
+Status: approved by Ben 2026-11-28 as written; built, waiting for a run on Ben's Mac
 
 Goal: undo a whole tidy, or put back one moved file, using the move log.
 Files go back to their old places with their old labels, Mojo's own empty

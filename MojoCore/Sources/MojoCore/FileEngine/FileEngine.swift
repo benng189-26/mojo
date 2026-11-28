@@ -26,8 +26,8 @@ public final class FileEngine {
     /// steps 3 and 5. Only used by tests; nil in the app.
     var crashAfterMoves: Int?
 
-    private let rules = Rules()
-    private let scanner = FolderScanner()
+    let rules = Rules()
+    let scanner = FolderScanner()
 
     public init(logFolder: URL) {
         self.logFolder = logFolder
@@ -171,23 +171,12 @@ public final class FileEngine {
         return .failed("Mojo could not find a free name for this file.")
     }
 
-    // MARK: - Later cards
-
-    /// Undo one run: files go back with their old labels, Mojo's empty
-    /// folders are removed, anything changed since is reported, not guessed.
-    public func undo(runID: UUID) throws -> RunResult {
-        throw MojoError.notImplemented("FileEngine.undo (T11)")
-    }
+    // MARK: - Later cards (undo and put back are in FileEngine+Undo.swift)
 
     /// Clean up: send ticked files to the Trash and log where each went.
     public func trash(_ items: [FileFacts], approval: Approval, plan: Plan) throws -> RunResult {
         guard approval.matches(plan) else { throw MojoError.approvalMismatch }
         throw MojoError.notImplemented("FileEngine.trash (T16)")
-    }
-
-    /// Put one logged item back where it came from (History's Put back).
-    public func putBack(entryID: UUID) throws -> RunResult {
-        throw MojoError.notImplemented("FileEngine.putBack (T11)")
     }
 
     // MARK: - Interrupted runs
@@ -198,7 +187,8 @@ public final class FileEngine {
     public func interruptedRuns() throws -> [UUID] {
         try MoveLog.allRuns(in: logFolder)
             .filter { entries in
-                entries.contains { $0.kind == .runStarted } && !entries.contains { $0.kind == .runFinished }
+                entries.contains { $0.kind == .runStarted }
+                    && !entries.contains { $0.kind == .runFinished || $0.kind == .runUndone }
             }
             .compactMap { $0.first }
             .sorted { $0.date < $1.date }

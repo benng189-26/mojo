@@ -50,6 +50,9 @@ public struct LogEntry: Codable, Hashable, Sendable {
         /// First and last line of every run. A run with no `runFinished` was
         /// interrupted (quit, crash, unplugged drive).
         case runStarted, runFinished
+        /// Undo and Put back (T11): each step is logged before it happens.
+        /// `runUndone` marks a run as undone, so a second Undo does nothing.
+        case aboutToUndo, labelRemoved, aboutToRemoveFolder, runUndone
     }
 
     public var id: UUID
