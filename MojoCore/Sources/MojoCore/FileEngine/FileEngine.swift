@@ -26,6 +26,10 @@ public final class FileEngine {
     /// steps 3 and 5. Only used by tests; nil in the app.
     var crashAfterMoves: Int?
 
+    /// Test hook: "Trash" into this folder instead of the user's real Trash,
+    /// so tests never touch the Trash of the Mac they run on. nil in the app.
+    var testTrashFolder: URL?
+
     let rules = Rules()
     let scanner = FolderScanner()
 
@@ -53,7 +57,9 @@ public final class FileEngine {
             guard parent.resolvingSymlinksInPath().path == folderReal, Self.isPlainName(name) else {
                 throw MojoError.invalidPlan("\(name) is not directly inside \(folder.lastPathComponent)")
             }
-            guard Self.isPlainName(move.targetFolderName) else {
+            // A Clean up plan goes to trash(), never here.
+            guard Self.isPlainName(move.targetFolderName), move.targetFolderName != Self.trashTarget,
+                  move.subfolderName.map(Self.isPlainName) ?? true else {
                 throw MojoError.invalidPlan("\(move.targetFolderName) is not a folder name")
             }
         }
@@ -77,9 +83,9 @@ public final class FileEngine {
         for move in plan.moves {
             let source = folder.appendingPathComponent(move.source.lastPathComponent)
             switch try moveOne(move, source: source, folder: folder, log: log, runID: runID, movesDone: movesDone) {
-            case .moved(let item, let createdFolder):
+            case .moved(let item, let createdFolders):
                 result.moved.append(item)
-                if let createdFolder { result.foldersCreated.append(createdFolder) }
+                result.foldersCreated.append(contentsOf: createdFolders)
                 movesDone += 1
             case .skipped(let reason):
                 result.skipped.append(Stay(url: source, reason: reason))
@@ -93,7 +99,7 @@ public final class FileEngine {
     }
 
     private enum Outcome {
-        case moved(MovedItem, createdFolder: URL?)
+        case moved(MovedItem, createdFolders: [URL])
         case skipped(StayReason)
         case failed(String)
     }
@@ -103,27 +109,31 @@ public final class FileEngine {
         // 1. Read the file again, just before moving it.
         guard let facts = try? scanner.facts(for: source) else { return .skipped(.missing) }
         guard facts.fingerprint == move.fingerprint else { return .skipped(.changedSincePlan) }
-        switch try rules.classify(facts) {
-        case .stay(let reason): return .skipped(reason)
-        case .sort(let category) where category != move.category: return .skipped(.changedSincePlan)
-        case .sort: break
-        }
+        // Still something Mojo sorts? The user may have picked another
+        // folder for it on the plan screen, so the category may differ.
+        if case .stay(let reason) = try rules.classify(facts) { return .skipped(reason) }
         if Planner.isBusy(facts.fingerprint, now: Date(), window: busyWindow) { return .skipped(.inUse) }
 
-        // 2. The target folder must be a real folder, never a link or a file.
-        let target = folder.appendingPathComponent(move.targetFolderName, isDirectory: true)
-        let needsFolder: Bool
-        switch Self.kind(of: target) {
-        case .missing: needsFolder = true
-        case .folder: needsFolder = false
-        case .other:
-            return .failed("Something named \(move.targetFolderName) is in the way and is not a plain folder, so this file stayed.")
+        // 2. The target folder (and its subfolder, if any) must be a real
+        //    folder, never a link or a file.
+        let top = folder.appendingPathComponent(move.targetFolderName, isDirectory: true)
+        var chain: [(url: URL, needed: Bool)] = []
+        let sub = move.subfolderName.map { top.appendingPathComponent($0, isDirectory: true) }
+        for url in [top] + (sub.map { [$0] } ?? []) {
+            switch Self.kind(of: url) {
+            case .missing: chain.append((url, true))
+            case .folder: chain.append((url, false))
+            case .other:
+                return .failed("Something named \(url.lastPathComponent) is in the way and is not a plain folder, so this file stayed.")
+            }
         }
+        let target = chain[chain.count - 1].url
 
         var number = 1
-        var createdFolder: URL?
+        var createdFolders: [URL] = []
+        var made = false
         while number < 10_000 {
-            let taken = needsFolder && createdFolder == nil ? [] : Self.lowercasedNames(in: target)
+            let taken = !made && chain.last!.needed ? [] : Self.lowercasedNames(in: target)
             // Pick the first free name, ignoring capitals (T01 Q6).
             var name = Self.numbered(source.lastPathComponent, number)
             while taken.contains(name.lowercased()) {
@@ -137,14 +147,17 @@ public final class FileEngine {
                                    fileID: facts.fingerprint.fileID))
             if let limit = crashAfterMoves, movesDone >= limit { throw SimulatedCrash() }
 
-            // 4. Make the target folder if needed, and log it as Mojo's.
-            if needsFolder && createdFolder == nil {
-                if mkdir(target.path, 0o755) == 0 {
-                    createdFolder = target
-                    try log.write(LogEntry(runID: runID, kind: .folderCreated, to: target))
-                } else if errno != EEXIST || Self.kind(of: target) != .folder {
-                    return .failed("Mojo could not make the \(move.targetFolderName) folder: \(Self.errorText()).")
+            // 4. Make the folders if needed, and log each as Mojo's.
+            if !made {
+                for link in chain where link.needed {
+                    if mkdir(link.url.path, 0o755) == 0 {
+                        createdFolders.append(link.url)
+                        try log.write(LogEntry(runID: runID, kind: .folderCreated, to: link.url))
+                    } else if errno != EEXIST || Self.kind(of: link.url) != .folder {
+                        return .failed("Mojo could not make the \(link.url.lastPathComponent) folder: \(Self.errorText()).")
+                    }
                 }
+                made = true
             }
 
             // 5. Exclusive rename: fails rather than replace anything.
@@ -166,18 +179,12 @@ public final class FileEngine {
             try log.write(LogEntry(runID: runID, kind: .moved, from: source, to: destination,
                                    fileID: facts.fingerprint.fileID, labels: added))
             return .moved(MovedItem(from: source, to: destination, labelsAdded: added),
-                          createdFolder: createdFolder)
+                          createdFolders: createdFolders)
         }
         return .failed("Mojo could not find a free name for this file.")
     }
 
-    // MARK: - Later cards (undo and put back are in FileEngine+Undo.swift)
-
-    /// Clean up: send ticked files to the Trash and log where each went.
-    public func trash(_ items: [FileFacts], approval: Approval, plan: Plan) throws -> RunResult {
-        guard approval.matches(plan) else { throw MojoError.approvalMismatch }
-        throw MojoError.notImplemented("FileEngine.trash (T16)")
-    }
+    // Undo and Put back are in FileEngine+Undo.swift, Trash in FileEngine+Trash.swift.
 
     // MARK: - Interrupted runs
 
@@ -193,6 +200,14 @@ public final class FileEngine {
             .compactMap { $0.first }
             .sorted { $0.date < $1.date }
             .map(\.runID)
+    }
+
+    /// The chosen folder of a logged run and how many files it moved, for
+    /// the app's "a tidy stopped partway" notice. Read only.
+    public func runSummary(runID: UUID) throws -> (folder: URL?, moved: Int) {
+        let entries = try MoveLog.read(runID: runID, in: logFolder)
+        let folder = entries.first { $0.kind == .runStarted }?.from
+        return (folder, entries.filter { $0.kind == .moved }.count)
     }
 
     /// For an interrupted run: the file that was being moved when it stopped

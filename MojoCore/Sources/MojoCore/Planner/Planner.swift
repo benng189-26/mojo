@@ -67,6 +67,56 @@ public struct Planner: Sendable {
         return copy
     }
 
+    /// Send one file to a different folder this time (the plan screen's
+    /// "change folder"). Returns a new plan with a new hash, so it needs a
+    /// fresh Approval. An existing folder already used for that category in
+    /// this plan keeps its own name.
+    public func retargeting(_ source: URL, to category: FileCategory, in plan: Plan) -> Plan {
+        var copy = plan
+        let existing = plan.moves.first { $0.category == category }?.targetFolderName
+        for index in copy.moves.indices where copy.moves[index].source == source {
+            copy.moves[index].category = category
+            copy.moves[index].targetFolderName = existing ?? category.folderName
+            copy.moves[index].subfolderName = nil
+        }
+        return copy
+    }
+
+    /// Image subfolders (T19): put each photo in a folder inside Images by
+    /// month taken ("2026-11") or by camera. A photo without that detail
+    /// stays in the main Images folder (spec test). Pure: the details come
+    /// from `details`, which the app fills with PhotoDetails.read.
+    public func addingImageSubfolders(_ style: ImageSubfolders, to plan: Plan,
+                                      details: (URL) -> PhotoDetails?) -> Plan {
+        guard style != .off else { return plan }
+        var copy = plan
+        for index in copy.moves.indices where copy.moves[index].category == .images {
+            let found = details(copy.moves[index].source)
+            let name: String?
+            switch style {
+            case .off: name = nil
+            case .byMonth: name = found?.taken.map(Self.monthName)
+            case .byCamera: name = found?.camera.flatMap(Self.folderSafe)
+            }
+            copy.moves[index].subfolderName = name
+        }
+        return copy
+    }
+
+    static func monthName(_ date: Date) -> String {
+        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: date)
+        return String(format: "%04d-%02d", parts.year ?? 0, parts.month ?? 0)
+    }
+
+    /// A camera name as one plain folder name, or nil if nothing is left.
+    static func folderSafe(_ text: String) -> String? {
+        let cleaned = text.replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+            .replacingOccurrences(of: "\0", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
+        return cleaned.isEmpty ? nil : String(cleaned.prefix(60))
+    }
+
     /// An existing folder whose name matches ignoring capitals is used as is
     /// (design decision 5). Otherwise Mojo's own name for the category.
     static func targetFolderName(for category: FileCategory, in items: [FileFacts]) -> String {

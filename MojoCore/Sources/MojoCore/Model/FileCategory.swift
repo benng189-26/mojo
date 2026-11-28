@@ -80,4 +80,8 @@ public enum StayReason: String, Codable, CaseIterable, Sendable {
     /// A link in the same folder points to this file, so moving it would
     /// break the link (Ben's decision, 2026-11-28).
     case linkedTo
+    /// Clean up: the one copy of a duplicate that always stays (T15).
+    case keptCopy
+    /// Clean up: the drive has no Trash, so the file stays. Never deleted directly.
+    case noTrash
 }

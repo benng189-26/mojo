@@ -36,6 +36,20 @@ final class FoldersModel: ObservableObject {
         lastChecked = Date()
     }
 
+    /// Folders that can be used right now.
+    var readyFolders: [SavedFolder] {
+        rows.compactMap { row in
+            if case .ready = row.status { return row.folder }
+            return nil
+        }
+    }
+
+    /// The saved folder at this path, if the user chose it.
+    func saved(forPath path: String) -> SavedFolder? {
+        let wanted = URL(fileURLWithPath: path).standardizedFileURL.path
+        return access.folders.first { URL(fileURLWithPath: $0.path).standardizedFileURL.path == wanted }
+    }
+
     /// One line saying what the last check found.
     var checkSummary: String? {
         guard let lastChecked, !rows.isEmpty else { return nil }
