@@ -80,7 +80,9 @@ public struct FolderScanner: Sendable {
             isLocked: values.isUserImmutable == true,
             isWritable: values.isWritable ?? false,
             tags: Self.tags(of: item, resourceTags: values.tagNames),
-            cloud: Self.cloudState(values))
+            cloud: Self.cloudState(values),
+            // readlink only: reads the link's own text, never its target.
+            linkDestination: isLink ? (try? FileManager.default.destinationOfSymbolicLink(atPath: item.path)) : nil)
     }
 
     /// Finder tags. On Ben's Mac the tagNames resource value came back empty
