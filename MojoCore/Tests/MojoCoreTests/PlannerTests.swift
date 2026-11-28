@@ -92,7 +92,8 @@ final class PlannerTests: XCTestCase {
         }
         let plan = try Planner().plan(folder: sample, items: items, isSynced: false, isFirstRun: false)
         XCTAssertEqual(move(plan, "clip.mp4")?.targetFolderName, "Videos")
-        XCTAssertEqual(reason(plan, "Videos"), .aliasOrLink)
+        // The renamed facts still point at the link's own path.
+        XCTAssertEqual(reason(plan, "link-inside"), .aliasOrLink)
     }
 
     func testChosenProjectFolderPlansNoMoves() throws {
